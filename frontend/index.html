@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phát hiện và phân loại rác thải</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M5 19c1.5-4 4.5-7 9-9M7 15C3.5 6.5 13 4 20 4c0 7-3 14-11 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span>Nhận diện rác thải</span>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Phát hiện và phân loại rác thải <span>bằng YOLO</span></h1>
+    </div>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="upload-title">
+        <h2 id="upload-title">Ảnh đầu vào</h2>
+        <div class="drop-zone">
+          <input id="waste-image" type="file" accept="image/jpeg,image/png" aria-label="Chọn hoặc đổi ảnh đầu vào" aria-describedby="upload-format" required>
+          <label for="waste-image">
+            <span class="slot-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <strong>Kéo ảnh vào đây</strong>
+            <span class="slot-action">Chọn ảnh</span>
+          </label>
+          <span id="upload-format">JPG hoặc PNG · Ctrl+V để dán</span>
+          <div class="upload-preview" hidden>
+            <img alt="Ảnh đầu vào đã chọn">
+            <span class="slot-action" aria-hidden="true">Đổi ảnh</span>
+          </div>
+        </div>
+        <p id="upload-error" role="alert" hidden>Không mở được ảnh. Hãy chọn ảnh JPG hoặc PNG khác.</p>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="result-title">
+        <h2 id="result-title">Kết quả</h2>
+        <details class="sample-demo">
+          <summary>
+            <span class="sample-open">
+              <span class="slot-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 8V6a2 2 0 0 1 2-2h2m8 0h2a2 2 0 0 1 2 2v2m0 8v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </span>
+              <strong>Chưa có kết quả</strong>
+              <span class="slot-action">Xem kết quả mẫu</span>
+            </span>
+            <span class="sample-close">Ẩn kết quả mẫu</span>
+          </summary>
+          <div class="sample-result">
+            <p class="sample-note">2 vật thể · Điểm tin cậy minh họa</p>
+            <!-- Sample photo: https://github.com/pedropro/TACO, batch_6/000074.JPG. -->
+            <div class="sample-photo">
+              <img src="public/taco-demo.jpg" width="3264" height="2448" alt="Bìa carton bên trái và chai nhựa bên phải">
+              <div class="sample-box sample-paper class-paper" aria-hidden="true"><span>Giấy / Bìa</span></div>
+              <div class="sample-box sample-plastic class-plastic" aria-hidden="true"><span>Nhựa</span></div>
+            </div>
+            <dl class="sample-scores" aria-label="Điểm tin cậy minh họa">
+              <div class="class-plastic"><dt>Chai nhựa</dt><dd>96%</dd></div>
+              <div class="class-paper"><dt>Bìa carton</dt><dd>91%</dd></div>
+            </dl>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script>
+    const imageInput = document.getElementById('waste-image');
+    const acceptedImageTypes = imageInput.accept.split(',');
+    const preview = document.querySelector('.upload-preview');
+    const previewImage = preview.querySelector('img');
+    const uploadError = document.getElementById('upload-error');
+    let previewUrl = null;
+
+    imageInput.addEventListener('change', async () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+      preview.hidden = true;
+      previewImage.removeAttribute('src');
+      uploadError.hidden = true;
+
+      const image = imageInput.files[0];
+      if (!image) return;
+
+      if (!acceptedImageTypes.includes(image.type)) {
+        imageInput.value = '';
+        uploadError.hidden = false;
+        return;
+      }
+
+      const url = URL.createObjectURL(image);
+      previewUrl = url;
+      previewImage.src = url;
+
+      try {
+        await previewImage.decode();
+        if (previewUrl === url) preview.hidden = false;
+      } catch {
+        if (previewUrl !== url) return;
+        URL.revokeObjectURL(url);
+        previewUrl = null;
+        previewImage.removeAttribute('src');
+        imageInput.value = '';
+        uploadError.hidden = false;
+      }
+    });
+
+    document.addEventListener('paste', (event) => {
+      const clipboardFiles = Array.from(event.clipboardData?.files ?? []);
+      const image = clipboardFiles.find((file) => acceptedImageTypes.includes(file.type));
+      if (!image) return;
+
+      event.preventDefault();
+      const transfer = new DataTransfer();
+      transfer.items.add(image);
+      imageInput.files = transfer.files;
+      imageInput.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  </script>
+</body>
+</html>
