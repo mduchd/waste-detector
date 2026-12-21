@@ -1,1 +1,4 @@
 # Add ignore rules when implementation starts.
+
+/data/
+__pycache__/

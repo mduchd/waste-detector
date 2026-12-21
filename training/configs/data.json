@@ -1,0 +1,37 @@
+{
+  "output_dir": "data/cropped",
+  "classes": [],
+  "rename_classes": {},
+  "image_types": [".jpg", ".jpeg", ".png", ".bmp", ".webp"],
+  "image_size": 256,
+  "levels": ["thap", "vua", "cao"],
+  "rules": {
+    "min_class_support": 0.05,
+    "min_count": 5,
+    "min_confidence": 0.6,
+    "min_lift": 1.1,
+    "max_items": 4
+  },
+  "split": {
+    "ratios": { "train": 0.70, "val": 0.15, "test": 0.15 },
+    "max_difference": 5,
+    "seed": 42
+  },
+  "features": {
+    "dark_value": 0.2,
+    "gray_saturation": 0.2,
+    "hue_ranges": {
+      "do": [330, 15],
+      "cam_nau": [15, 45],
+      "vang": [45, 70],
+      "xanh_la": [70, 170],
+      "xanh_duong": [170, 260],
+      "tim_hong": [260, 330]
+    },
+    "shine_value": 0.9,
+    "shine_saturation": 0.15,
+    "gray_levels": 8,
+    "lbp_tolerance": 5,
+    "edge_strength": 20
+  }
+}
