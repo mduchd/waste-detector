@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from check_dataset import find_images, read_boxes
+from check_dataset import find_images, label_for, read_boxes
 from settings import arguments, load_config
 
 
@@ -30,7 +30,7 @@ def main(folders, target, config):
     size = config["image_size"]
     rows = []
     for number, (path, classes) in enumerate(images):
-        label = path.with_suffix(".txt")
+        label = label_for(path)
         if not label.exists():
             continue
         boxes, _ = read_boxes(label, classes, config)

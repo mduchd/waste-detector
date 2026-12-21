@@ -5,6 +5,11 @@
   "image_types": [".jpg", ".jpeg", ".png", ".bmp", ".webp"],
   "image_size": 256,
   "levels": ["thap", "vua", "cao"],
+  "clean": {
+    "output_dir": "data/cleaned",
+    "max_iou": 0.9,
+    "min_box_area": 0.005
+  },
   "rules": {
     "min_class_support": 0.05,
     "min_count": 5,

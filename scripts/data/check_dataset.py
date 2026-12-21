@@ -1,5 +1,7 @@
 """Kiểm tra dataset: mỗi ảnh đi kèm một file nhãn .txt cùng tên. Chỉ đọc, không sửa.
 
+File nhãn nằm cạnh ảnh, hoặc ảnh ở thư mục images/ còn nhãn ở thư mục labels/.
+
 Cách chạy:  python scripts/data/check_dataset.py <thư mục 1> [thư mục 2 ...]
 
 Tên loại rác lấy từ classes.txt của từng dataset. Không có classes.txt thì lấy
@@ -45,6 +47,17 @@ def find_images(folders, config):
     return found
 
 
+def label_for(image):
+    """Tìm file nhãn của một ảnh. Không có thì trả về đường dẫn cạnh ảnh (chưa tồn tại)."""
+    beside = image.with_suffix(".txt")
+    parts = list(beside.parts)
+    for i in range(len(parts) - 2, -1, -1):
+        if not beside.exists() and parts[i].lower() == "images":
+            separate = Path(*parts[:i], "labels", *parts[i + 1:])
+            return separate if separate.exists() else beside
+    return beside
+
+
 def read_boxes(label_file, classes, config):
     """Mỗi dòng nhãn: số_lớp tâm_x tâm_y rộng cao (tỉ lệ 0-1). Trả về (khung, số dòng sai)."""
     boxes, errors = [], 0
@@ -78,7 +91,7 @@ def main(folders, config):
             problems["Ảnh hỏng"].append(str(image))
             continue
 
-        label = image.with_suffix(".txt")
+        label = label_for(image)
         boxes, errors = read_boxes(label, classes, config) if label.exists() else ([], 0)
         if errors:
             problems["Dòng nhãn sai"].append(str(image))
