@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Phát hiện và phân loại rác thải</title>
+  <title>Phân loại rác thải</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,11 +17,19 @@
       </svg>
     </span>
     <span>Nhận diện rác thải</span>
+    <span class="site-tag">Đồ án Khai phá dữ liệu</span>
   </header>
 
   <main>
     <div class="intro">
-      <h1>Phát hiện và phân loại rác thải</h1>
+      <h1>Phân loại <span>rác thải</span></h1>
+      <p>Tải ảnh một món rác lên để xem nó thuộc loại nào và vì sao.</p>
+      <ol class="steps">
+        <li>Tải ảnh</li>
+        <li>Tách vật</li>
+        <li>Đo đặc điểm</li>
+        <li>Đối chiếu luật</li>
+      </ol>
     </div>
 
     <div class="workspace">
@@ -64,21 +72,39 @@
             <span class="sample-close">Ẩn kết quả mẫu</span>
           </summary>
           <div class="sample-result">
-            <p class="sample-note">2 vật thể · Điểm tin cậy minh họa</p>
+            <p class="sample-note">Ví dụ minh họa, chưa phải kết quả do máy đoán</p>
             <!-- Sample photo: https://github.com/pedropro/TACO, batch_6/000074.JPG. -->
             <div class="sample-photo">
               <img src="public/taco-demo.jpg" width="3264" height="2448" alt="Bìa carton bên trái và chai nhựa bên phải">
-              <div class="sample-box sample-paper class-paper" aria-hidden="true"><span>Giấy / Bìa</span></div>
+              <div class="sample-box sample-paper class-paper" aria-hidden="true"><span>Bìa carton</span></div>
               <div class="sample-box sample-plastic class-plastic" aria-hidden="true"><span>Nhựa</span></div>
             </div>
-            <dl class="sample-scores" aria-label="Điểm tin cậy minh họa">
-              <div class="class-plastic"><dt>Chai nhựa</dt><dd>96%</dd></div>
-              <div class="class-paper"><dt>Bìa carton</dt><dd>91%</dd></div>
-            </dl>
+            <ul class="sample-rules">
+              <li class="class-plastic">
+                <div><strong>Nhựa</strong><span>đúng 88%</span></div>
+                <p>Vì: <em>bề mặt nhẵn</em> <em>có vệt bóng</em> <em>dáng dài</em></p>
+              </li>
+              <li class="class-paper">
+                <div><strong>Bìa carton</strong><span>đúng 91%</span></div>
+                <p>Vì: <em>màu nâu</em> <em>ít bóng</em> <em>độ sáng vừa</em></p>
+              </li>
+            </ul>
           </div>
         </details>
       </section>
     </div>
+
+    <section class="types" aria-labelledby="types-title">
+      <h2 id="types-title">6 loại rác nhận diện</h2>
+      <ul>
+        <li class="class-plastic"><strong>Nhựa</strong><span>Chai, hộp, túi</span></li>
+        <li class="class-white"><strong>Giấy</strong><span>Báo, vở, phong bì</span></li>
+        <li class="class-paper"><strong>Bìa carton</strong><span>Thùng, hộp giấy cứng</span></li>
+        <li class="class-metal"><strong>Kim loại</strong><span>Lon, nắp, giấy bạc</span></li>
+        <li class="class-glass"><strong>Thủy tinh</strong><span>Chai, lọ</span></li>
+        <li class="class-organic"><strong>Hữu cơ</strong><span>Rau, vỏ quả, đồ ăn thừa</span></li>
+      </ul>
+    </section>
   </main>
   <script>
     const imageInput = document.getElementById('waste-image');
