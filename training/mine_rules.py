@@ -68,11 +68,14 @@ def remove_redundant(rules):
     """Bỏ luật dài mà không chính xác hơn một luật ngắn nằm trong nó."""
     kept, seen = [], {}
     for rule in sorted(rules, key=lambda r: len(r["if"])):
-        earlier = seen.setdefault(rule["then"], [])
-        conditions = set(rule["if"])
-        if not any(c <= conditions and conf >= rule["confidence"] for c, conf in earlier):
+        earlier = seen.setdefault(rule["then"], {})
+        conditions = sorted(rule["if"])
+        # tra từng tập con trong bảng, nhanh hơn nhiều so với so từng luật một
+        shorter = (part for size in range(1, len(conditions))
+                   for part in combinations(conditions, size))
+        if not any(earlier.get(part, 0) >= rule["confidence"] for part in shorter):
             kept.append(rule)
-            earlier.append((conditions, rule["confidence"]))
+            earlier[tuple(conditions)] = rule["confidence"]
     # luật tốt xếp trước
     return sorted(kept, key=lambda r: (-r["confidence"], -r["support"], len(r["if"])))
 

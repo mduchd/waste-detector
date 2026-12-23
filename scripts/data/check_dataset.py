@@ -4,7 +4,7 @@ File nhãn nằm cạnh ảnh, hoặc ảnh ở thư mục images/ còn nhãn �
 
 Cách chạy:  python scripts/data/check_dataset.py <thư mục 1> [thư mục 2 ...]
 
-Tên loại rác lấy từ classes.txt của từng dataset. Không có classes.txt thì lấy
+Tên loại rác lấy từ classes.txt hoặc data.yaml của từng dataset. Không có thì lấy
 "classes" trong file cấu hình. "rename_classes" dùng để gộp các tên khác nhau.
 """
 import sys
@@ -16,17 +16,40 @@ from PIL import Image
 from settings import arguments, load_config
 
 
+def names_in_yaml(path):
+    """Đọc mục "names" trong data.yaml (kiểu Roboflow xuất ra)."""
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    for number, line in enumerate(lines):
+        if not line.startswith("names:"):
+            continue
+        inline = line[len("names:"):].strip()
+        if inline.startswith("["):  # names: ['a', 'b']
+            items = inline.strip("[]").split(",")
+        else:                       # mỗi tên một dòng: "- a" hoặc "0: a"
+            items = []
+            for item in lines[number + 1:]:
+                if not item.strip() or not (item[0].isspace() or item.startswith("-")):
+                    break
+                items.append(item.strip().lstrip("-").split(":", 1)[-1])
+        return [item.strip().strip("'\"") for item in items if item.strip()]
+    return []
+
+
 def find_classes(folder, root, config):
-    """Tìm classes.txt từ thư mục chứa ảnh ngược lên đến gốc dataset."""
+    """Tìm classes.txt hoặc data.yaml từ thư mục chứa ảnh ngược lên đến gốc dataset."""
     for place in [folder, *folder.parents]:
         listing = place / "classes.txt"
         if listing.exists():
             names = [line.strip() for line in listing.read_text(encoding="utf-8-sig").splitlines()]
             return [name for name in names if name]
+        if (place / "data.yaml").exists():
+            names = names_in_yaml(place / "data.yaml")
+            if names:
+                return names
         if place == root:
             break
     if not config["classes"]:
-        sys.exit(f"Không tìm thấy classes.txt cho {folder}, và cấu hình cũng chưa có 'classes'.")
+        sys.exit(f"Không tìm thấy classes.txt hay data.yaml cho {folder}, và cấu hình cũng chưa có 'classes'.")
     return config["classes"]
 
 
