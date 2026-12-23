@@ -21,7 +21,7 @@ def crop_object(image, box, size):
     right = min(width, round((x + w / 2) * width))
     bottom = min(height, round((y + h / 2) * height))
     crop = image.crop((left, top, max(right, left + 1), max(bottom, top + 1)))
-    return ImageOps.pad(crop, (size, size), color=(0, 0, 0)), crop.size
+    return ImageOps.pad(crop, (size, size), color=0), crop.size
 
 
 def main(folders, target, config):

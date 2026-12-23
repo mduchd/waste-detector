@@ -25,7 +25,7 @@
       <h1>Phân loại <span>rác thải</span></h1>
       <ol class="steps">
         <li>Tải ảnh</li>
-        <li>Tách vật</li>
+        <li>Chọn vùng</li>
         <li>Đo đặc điểm</li>
         <li>Đối chiếu luật</li>
       </ol>
@@ -47,8 +47,15 @@
           </label>
           <span id="upload-format">JPG hoặc PNG · Ctrl+V để dán</span>
           <div class="upload-preview" hidden>
-            <img alt="Ảnh đầu vào đã chọn">
-            <span class="slot-action" aria-hidden="true">Đổi ảnh</span>
+            <p class="select-hint" aria-live="polite">Kéo chuột quanh món rác</p>
+            <div class="select-area">
+              <img alt="Ảnh đầu vào đã chọn" draggable="false">
+              <div class="selection" hidden></div>
+            </div>
+            <div class="preview-actions">
+              <label class="slot-action" for="waste-image">Đổi ảnh</label>
+              <button type="button" class="classify" disabled>Phân loại</button>
+            </div>
           </div>
         </div>
         <p id="upload-error" role="alert" hidden>Không mở được ảnh. Hãy chọn ảnh JPG hoặc PNG khác.</p>
@@ -56,6 +63,15 @@
 
       <section class="panel result-panel" aria-labelledby="result-title">
         <h2 id="result-title">Kết quả</h2>
+        <div class="live-result" aria-live="polite" hidden>
+          <p class="live-message"></p>
+          <ul class="sample-rules">
+            <li class="live-card" hidden>
+              <div><strong></strong><span></span></div>
+              <p></p>
+            </li>
+          </ul>
+        </div>
         <details class="sample-demo">
           <summary>
             <span class="sample-open">
@@ -113,7 +129,151 @@
     const uploadError = document.getElementById('upload-error');
     let previewUrl = null;
 
+    const selectArea = preview.querySelector('.select-area');
+    const selectionBox = preview.querySelector('.selection');
+    const selectHint = preview.querySelector('.select-hint');
+    // Vùng người dùng chọn, tính theo tỉ lệ 0-1 của ảnh. Phần máy chủ sẽ nhận giá trị này.
+    let selection = null;
+    let dragStart = null;
+
+    const classifyButton = preview.querySelector('.classify');
+    const sampleDemo = document.querySelector('.sample-demo');
+    const liveResult = document.querySelector('.live-result');
+    const liveMessage = liveResult.querySelector('.live-message');
+    const liveCard = liveResult.querySelector('.live-card');
+    let requestNumber = 0;
+
+    const classNames = {
+      plastic: ['Nhựa', 'class-plastic'], paper: ['Giấy', 'class-white'], cardboard: ['Bìa carton', 'class-paper'],
+      metal: ['Kim loại', 'class-metal'], glass: ['Thủy tinh', 'class-glass'], organic: ['Hữu cơ', 'class-organic']
+    };
+    const featureNames = {
+      mau: 'màu', do_dam_mau: 'độ đậm màu', da_dang_mau: 'độ nhiều màu', do_sang: 'độ sáng', do_bong: 'độ bóng',
+      do_san: 'độ sần', do_nhan: 'độ nhẵn', do_hat: 'độ lấm tấm', mat_do_canh: 'đường nét', dai_rong: 'độ thon dài',
+      do_phu: 'phần vật trong khung', do_phuc_tap: 'độ ngoằn ngoèo của viền'
+    };
+    const valueNames = {
+      thap: 'thấp', hoi_thap: 'hơi thấp', vua: 'vừa', hoi_cao: 'hơi cao', cao: 'cao', den: 'đen',
+      trang_xam: 'trắng xám', do: 'đỏ', cam_nau: 'cam nâu', vang: 'vàng', xanh_la: 'xanh lá',
+      xanh_duong: 'xanh dương', tim_hong: 'tím hồng'
+    };
+
+    function clearResult() {
+      requestNumber += 1; // kết quả của lần hỏi trước không còn đúng nữa
+      liveResult.hidden = true;
+      sampleDemo.hidden = false;
+    }
+
+    function showMessage(text) {
+      sampleDemo.hidden = true;
+      liveResult.hidden = false;
+      liveMessage.textContent = text;
+      liveMessage.hidden = !text;
+      liveCard.hidden = true;
+    }
+
+    function showResult(result) {
+      const [name, color] = classNames[result.class] ?? [result.class, ''];
+      showMessage('');
+      liveCard.hidden = false;
+      liveCard.className = `live-card ${color}`;
+      liveCard.querySelector('strong').textContent = name;
+      liveCard.querySelector('span').textContent = result.rule ? `luật đúng ${Math.round(result.rule.confidence * 100)}% trên ảnh học` : '';
+      const reasons = liveCard.querySelector('p');
+      reasons.replaceChildren(result.rule ? 'Vì: ' : 'Không luật nào khớp, đây là đoán theo loại nhiều ảnh nhất.');
+      for (const condition of result.rule?.if ?? []) {
+        const [feature, value] = condition.split('=');
+        const chip = document.createElement('em');
+        chip.textContent = `${featureNames[feature] ?? feature}: ${valueNames[value] ?? value}`;
+        reasons.append(chip);
+      }
+    }
+
+    classifyButton.addEventListener('click', async () => {
+      const file = imageInput.files[0];
+      if (!file || !selection) return;
+      const number = ++requestNumber;
+      classifyButton.disabled = true;
+      showMessage('Đang phân loại...');
+      try {
+        const image = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const response = await fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image, selection })
+        });
+        const result = await response.json();
+        if (number !== requestNumber) return;
+        if (response.ok) showResult(result);
+        else showMessage(result.error);
+      } catch {
+        if (number === requestNumber) showMessage('Không gọi được máy chủ. Hãy chạy backend/app/server.py rồi mở http://127.0.0.1:8000.');
+      } finally {
+        classifyButton.disabled = !selection;
+      }
+    });
+
+    function showSelection(box) {
+      selection = box;
+      classifyButton.disabled = !box;
+      clearResult();
+      selectionBox.hidden = !box;
+      if (box) {
+        Object.assign(selectionBox.style, {
+          left: `${box.x * 100}%`, top: `${box.y * 100}%`,
+          width: `${box.width * 100}%`, height: `${box.height * 100}%`
+        });
+      }
+      selectHint.textContent = box ? 'Đã chọn vùng. Kéo lại nếu chưa đúng.' : 'Kéo chuột quanh món rác';
+    }
+
+    function pointIn(event) {
+      const area = previewImage.getBoundingClientRect();
+      const clamp = (value) => Math.min(1, Math.max(0, value));
+      return { x: clamp((event.clientX - area.left) / area.width), y: clamp((event.clientY - area.top) / area.height) };
+    }
+
+    function boxBetween(a, b) {
+      return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) };
+    }
+
+    selectArea.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      selectArea.setPointerCapture(event.pointerId);
+      dragStart = pointIn(event);
+      showSelection(null);
+    });
+
+    selectArea.addEventListener('pointermove', (event) => {
+      if (dragStart) showSelection(boxBetween(dragStart, pointIn(event)));
+    });
+
+    function endDrag() {
+      dragStart = null;
+      // bấm nhầm một cái thì không tính là chọn vùng
+      if (selection && (selection.width < 0.03 || selection.height < 0.03)) showSelection(null);
+    }
+
+    selectArea.addEventListener('pointerup', endDrag);
+    selectArea.addEventListener('pointercancel', endDrag);
+
+    // Thả ảnh mới lên ảnh đang xem cũng đổi ảnh
+    selectArea.addEventListener('dragover', (event) => event.preventDefault());
+    selectArea.addEventListener('drop', (event) => {
+      event.preventDefault();
+      if (!event.dataTransfer.files.length) return;
+      imageInput.files = event.dataTransfer.files;
+      imageInput.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
     imageInput.addEventListener('change', async () => {
+      showSelection(null);
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       previewUrl = null;
       preview.hidden = true;

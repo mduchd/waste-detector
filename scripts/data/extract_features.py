@@ -37,11 +37,25 @@ def main_color(hue, saturation, value, options):
     return max(shares, key=shares.get)
 
 
-def texture(gray, options):
+def inner(mask):
+    """Những điểm mà cả 8 điểm xung quanh cũng thuộc vật (bỏ đường viền)."""
+    padded = np.pad(mask, 1)
+    result = mask.copy()
+    for dy in range(3):
+        for dx in range(3):
+            result &= padded[dy:dy + mask.shape[0], dx:dx + mask.shape[1]]
+    return result
+
+
+def texture(gray, mask, options):
     """GLCM: so độ sáng hai điểm cạnh nhau. LBP: so mỗi điểm với 8 điểm xung quanh."""
     levels = (gray * options["gray_levels"] // 256).astype(int)  # gom bớt mức xám
-    pairs = [(levels[:, :-1], levels[:, 1:]), (levels[:-1, :], levels[1:, :])]
-    difference = np.concatenate([(a - b).ravel() for a, b in pairs])
+    difference = np.concatenate([
+        (levels[:, :-1] - levels[:, 1:])[mask[:, :-1] & mask[:, 1:]],
+        (levels[:-1, :] - levels[1:, :])[mask[:-1, :] & mask[1:, :]],
+    ])
+    if difference.size == 0:
+        difference = np.zeros(1)
     contrast = np.mean(difference ** 2)                 # cao = sần sùi
     smoothness = np.mean(1 / (1 + np.abs(difference)))  # cao = nhẵn đều
 
@@ -50,19 +64,34 @@ def texture(gray, options):
               gray[2:, 2:], gray[2:, 1:-1], gray[2:, :-2], gray[1:-1, :-2]]
     bits = np.stack([neighbor > center + options["lbp_tolerance"] for neighbor in around])
     changes = np.sum(bits != np.roll(bits, 1, axis=0), axis=0)
-    rough_points = np.mean(changes > 2)                 # cao = nhiều hạt, vân rối
+    inside = inner(mask)[1:-1, 1:-1]
+    rough_points = np.mean(changes[inside] > 2) if inside.any() else 0.0  # cao = vân rối
     return contrast, smoothness, rough_points
 
 
-def measure(image, width, height, size, options):
-    """Trả về các đặc điểm của một ảnh đã cắt. width, height là kích thước khung gốc."""
+def measure(image, width, height, size, options, mask_image=None, background=None):
+    """Trả về các đặc điểm của một ảnh đã cắt. width, height là kích thước khung gốc.
+
+    Có mask_image thì chỉ đo trên vật; không có thì đo cả khung.
+    """
     area = content_area(image.convert("RGB"), width, height, size)
-    hue, saturation, value = np.moveaxis(np.asarray(area.convert("HSV"), float) / 255, -1, 0)
+    hsv = np.asarray(area.convert("HSV"), float) / 255
     gray = np.asarray(area.convert("L"), float)
+    mask = np.ones(gray.shape, bool)
+    if mask_image is not None:
+        cut = content_area(mask_image.convert("L"), width, height, size)
+        found = np.asarray(cut) >= background["threshold"]
+        if found.mean() >= background["min_fraction"]:  # tách hỏng thì dùng cả khung
+            mask = found
     # ảnh quá dẹt thì lặp mép cho đủ 3x3 điểm
-    gray = np.pad(gray, ((0, max(0, 3 - gray.shape[0])), (0, max(0, 3 - gray.shape[1]))), mode="edge")
-    contrast, smoothness, rough_points = texture(gray, options)
+    pad = ((0, max(0, 3 - gray.shape[0])), (0, max(0, 3 - gray.shape[1])))
+    gray, mask = np.pad(gray, pad, mode="edge"), np.pad(mask, pad, mode="edge")
+    hsv = np.pad(hsv, (*pad, (0, 0)), mode="edge")
+    hue, saturation, value = hsv[mask].T
+    contrast, smoothness, rough_points = texture(gray, mask, options)
     step_y, step_x = np.gradient(gray)
+    edges = np.hypot(step_x, step_y)[inner(mask)]
+    outline = np.sum(mask & ~inner(mask))
     return {
         "mau": main_color(hue, saturation, value, options),
         "do_dam_mau": saturation.mean(),
@@ -72,8 +101,10 @@ def measure(image, width, height, size, options):
         "do_san": contrast,
         "do_nhan": smoothness,
         "do_hat": rough_points,
-        "mat_do_canh": np.mean(np.hypot(step_x, step_y) > options["edge_strength"]),
+        "mat_do_canh": np.mean(edges > options["edge_strength"]) if edges.size else 0.0,
         "dai_rong": max(width, height) / min(width, height),
+        "do_phu": mask.mean(),                         # vật chiếm bao nhiêu phần khung
+        "do_phuc_tap": outline / np.sqrt(mask.sum()),  # đường viền càng ngoằn ngoèo càng cao
     }
 
 
@@ -85,9 +116,11 @@ def main(table, config):
 
     results = []
     for number, row in enumerate(rows, 1):
+        mask_file = table.parent / "masks" / row["file"]
+        mask = Image.open(mask_file) if mask_file.exists() else None
         with Image.open(table.parent / row["file"]) as image:
-            values = measure(image, int(row["width"]), int(row["height"]),
-                             int(row["size"]), config["features"])
+            values = measure(image, int(row["width"]), int(row["height"]), int(row["size"]),
+                             config["features"], mask, config["background"])
         values = {k: v if k == "mau" else round(float(v), 4) for k, v in values.items()}
         results.append({"file": row["file"], "class": row["class"], "split": row["split"], **values})
         if number % 200 == 0:

@@ -180,27 +180,87 @@ h1 span {
 }
 
 .upload-preview:not([hidden]) {
-  position: absolute;
-  inset: 8px;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
   justify-items: center;
   gap: 8px;
+}
+
+.select-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.select-area {
+  position: relative;
+  z-index: 2; /* nằm trên ô chọn file để kéo khung được */
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  line-height: 0;
+}
+
+.select-area img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+}
+
+.selection {
+  position: absolute;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 100vmax #0006;
   pointer-events: none;
 }
 
-.upload-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.preview-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.preview-actions .slot-action {
+  cursor: pointer;
+}
+
+.drop-zone .preview-actions label.slot-action {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.classify {
+  min-height: 44px;
+  padding: 6px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent);
+  color: white;
+  font: 600 0.875rem/1.5 "Inter", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.classify:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.live-card[hidden],
+.live-message[hidden] {
+  display: none;
+}
+
+.live-message {
+  color: var(--muted);
 }
 
 .drop-zone:has(.upload-preview:not([hidden])) {
   border: 1px solid var(--accent);
 }
 
-.drop-zone:has(.upload-preview:not([hidden])) :is(label, #upload-format) {
-  visibility: hidden;
+.drop-zone:has(.upload-preview:not([hidden])) > :is(label, #upload-format) {
+  display: none;
 }
 
 #upload-error {

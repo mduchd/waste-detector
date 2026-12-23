@@ -1,4 +1,4 @@
-"""Chọn ngưỡng Support, Confidence, Lift tốt nhất trên tập Validation.
+"""Chọn ngưỡng Support, Confidence, Lift và số luật bỏ phiếu tốt nhất trên tập Validation.
 
 Cách chạy:  python training/tune.py [đường dẫn transactions.csv]
 Học luật trên train, chấm trên val, không đụng tới test.
@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "data"))
 from settings import arguments, load_config
-from evaluate import predict, scores
+from evaluate import matching, scores, vote
 from mine_rules import mine, remove_redundant
 
 
@@ -34,8 +34,9 @@ def main(table, config):
     grid = config["tune"]
 
     # tìm luật một lần ở mức dễ nhất, các mức khó hơn chỉ cần lọc lại
-    loosest = {**config["rules"], **{name: min(values) for name, values in grid.items()}}
+    loosest = {**config["rules"], **{name: min(values) for name, values in grid.items() if name not in ("vote_rules", "balance")}}
     all_rules = mine(train, loosest)
+    class_share = {name: number / len(train) for name, number in class_size.items()}
 
     results, best = [], None
     for support, confidence, lift in product(grid["min_class_support"],
@@ -45,16 +46,23 @@ def main(table, config):
             if rule["count"] >= max(config["rules"]["min_count"], support * class_size[rule["then"]])
             and rule["confidence"] >= confidence and rule["lift"] >= lift
         ]
-        model = {"default_class": default_class, "rules": remove_redundant(passed)}
-        accuracy, macro_f1, _ = scores(actual, [predict(row, model)[0] for row in val])
-        result = {"min_class_support": support, "min_confidence": confidence, "min_lift": lift,
-                  "rules": len(model["rules"]), "accuracy": round(accuracy, 4),
-                  "macro_f1": round(macro_f1, 4)}
-        results.append(result)
-        # ưu tiên Macro-F1, bằng nhau thì lấy bộ ít luật hơn cho dễ giải thích
-        key = (macro_f1, accuracy, -len(model["rules"]))
-        if best is None or key > best[0]:
-            best = (key, result, model)
+        useful = remove_redundant(passed)
+        # tìm luật khớp một lần cho mỗi ảnh, các kiểu bỏ phiếu dùng lại
+        matched = [matching(row, useful, max(grid["vote_rules"])) for row in val]
+        for votes, balance in product(grid["vote_rules"], grid["balance"]):
+            model = {"default_class": default_class, "vote_rules": votes, "balance": balance,
+                     "class_share": class_share, "rules": useful}
+            guessed = [vote(found[:votes], model)[0] for found in matched]
+            accuracy, macro_f1, _ = scores(actual, guessed)
+            result = {"min_class_support": support, "min_confidence": confidence,
+                      "min_lift": lift, "vote_rules": votes, "balance": balance,
+                      "rules": len(useful), "accuracy": round(accuracy, 4),
+                      "macro_f1": round(macro_f1, 4)}
+            results.append(result)
+            # ưu tiên Macro-F1, bằng nhau thì lấy bộ ít luật hơn cho dễ giải thích
+            key = (macro_f1, accuracy, -len(useful), -votes, -balance)
+            if best is None or key > best[0]:
+                best = (key, result, model)
 
     results.sort(key=lambda r: (-r["macro_f1"], -r["accuracy"], r["rules"]))
     with open(table.parent / "tune_report.csv", "w", newline="", encoding="utf-8") as output:
@@ -66,9 +74,9 @@ def main(table, config):
     (table.parent / "rules.json").write_text(json.dumps(model, indent=2), encoding="utf-8")
 
     print(f"Đã thử {len(results)} mức trên {len(val)} ảnh val. 5 mức tốt nhất:")
-    print(f"{'support':>8}{'confidence':>12}{'lift':>6}{'số luật':>9}{'Accuracy':>10}{'Macro-F1':>10}")
+    print(f"{'support':>8}{'confidence':>12}{'lift':>6}{'phiếu':>7}{'cân':>6}{'số luật':>9}{'Accuracy':>10}{'Macro-F1':>10}")
     for r in results[:5]:
-        print(f"{r['min_class_support']:8}{r['min_confidence']:12}{r['min_lift']:6}"
+        print(f"{r['min_class_support']:8}{r['min_confidence']:12}{r['min_lift']:6}{r['vote_rules']:7}{r['balance']:6}"
               f"{r['rules']:9}{r['accuracy']:10.1%}{r['macro_f1']:10.1%}")
     print(f"\nChọn: {model['thresholds_used']}. Đã lưu rules.json.")
 

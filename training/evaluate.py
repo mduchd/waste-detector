@@ -15,13 +15,37 @@ from settings import arguments, load_config
 from mine_rules import items_of
 
 
-def predict(row, model):
-    """Trả về (loại đoán, luật đã dùng). Web cũng gọi hàm này."""
+def matching(row, rules, limit):
+    """Vài luật tốt nhất khớp với ảnh (rules đã xếp luật tốt lên trước)."""
     items = items_of(row)
-    for rule in model["rules"]:  # đã xếp luật tốt lên trước
+    matched = []
+    for rule in rules:
         if items.issuperset(rule["if"]):
-            return rule["then"], rule
-    return model["default_class"], None
+            matched.append(rule)
+            if len(matched) == limit:
+                break
+    return matched
+
+
+def vote(matched, model):
+    """Cho các luật bỏ phiếu, trả về (loại thắng, luật tốt nhất ủng hộ loại đó).
+
+    Mỗi phiếu nặng bằng độ đúng của luật. balance > 0 thì loại ít ảnh được cộng nặng hơn.
+    """
+    if not matched:
+        return model["default_class"], None
+    share, balance = model.get("class_share", {}), model.get("balance", 0)
+    votes = {}
+    for rule in matched:
+        weight = rule["confidence"] / share.get(rule["then"], 1) ** balance
+        votes[rule["then"]] = votes.get(rule["then"], 0) + weight
+    winner = max(votes, key=votes.get)  # hòa thì loại có luật tốt hơn thắng
+    return winner, next(rule for rule in matched if rule["then"] == winner)
+
+
+def predict(row, model):
+    """Đoán loại rác của một ảnh. Web cũng gọi hàm này."""
+    return vote(matching(row, model["rules"], model.get("vote_rules", 1)), model)
 
 
 def scores(actual, guessed):

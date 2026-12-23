@@ -1,0 +1,7 @@
+# Đã chạy với Python 3.12: numpy 2.5.5, Pillow 13.0.0, rembg 2.0.97, onnxruntime 1.32.0
+numpy
+Pillow
+
+# Chỉ cần khi tách nền (remove_background.py và web dùng bộ luật đã tách nền)
+rembg
+onnxruntime

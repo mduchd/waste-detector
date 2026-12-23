@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiến độ tách nền</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .panel { margin-top: 24px; }
+    .percent { margin: 0; font-size: 3rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .bar { height: 28px; border: 1px solid var(--border); border-radius: 2px; background: var(--subtle); overflow: hidden; }
+    .bar div { width: 0; height: 100%; background: var(--accent); transition: width 0.6s; }
+    .detail { margin: 10px 0 0; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <h2>Tiến độ tách nền</h2>
+      <p class="percent">…</p>
+      <div class="bar" role="progressbar" aria-label="Tiến độ tách nền" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+      <p class="detail">Đang đọc…</p>
+    </section>
+  </main>
+  <script>
+    const percent = document.querySelector('.percent');
+    const bar = document.querySelector('.bar');
+    const detail = document.querySelector('.detail');
+
+    async function update() {
+      try {
+        const response = await fetch('/api/progress');
+        const data = await response.json();
+        if (!response.ok) throw new Error();
+        const value = data.total ? Math.min(100, data.done / data.total * 100) : 0;
+        percent.textContent = `${value.toFixed(1)}%`;
+        bar.firstElementChild.style.width = `${value}%`;
+        bar.setAttribute('aria-valuenow', value.toFixed(0));
+        let status;
+        if (data.done >= data.total) status = 'Tách nền xong. Máy đang đo lại đặc điểm và chọn ngưỡng.';
+        else if (data.idle_seconds > 120) status = 'Hơn 2 phút không có ảnh mới, có thể tiến trình đã dừng.';
+        else if (data.seconds_left) status = `Còn khoảng ${Math.ceil(data.seconds_left / 60)} phút.`;
+        else status = 'Đang bắt đầu…';
+        detail.textContent = `${data.done} / ${data.total} ảnh. ${status}`;
+      } catch {
+        detail.textContent = 'Không gọi được máy chủ. Hãy chạy backend/app/server.py.';
+      }
+      setTimeout(update, 3000);
+    }
+
+    update();
+  </script>
+</body>
+</html>
