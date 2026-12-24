@@ -71,7 +71,7 @@ Web hiện:
 - 15 đặc điểm đo được cùng mức của chúng,
 - điểm số và các luật mạnh nhất của bộ luật.
 
-Người dùng phải tự chọn vùng, web không tự tìm vật. Kéo khung rộng cũng được: web tự thu khung cho ôm sát vật. Lần đầu phân loại, thư viện tách nền tải mô hình
+Không kéo khung cũng được: web tìm vật trên cả ảnh (chỉ hợp với ảnh có một món). Ảnh nhiều món thì kéo khung quanh món cần xét. Kéo khung rộng cũng được: web tự thu khung cho ôm sát vật. Lần đầu phân loại, thư viện tách nền tải mô hình
 nên cần mạng và hơi lâu. Mở thẳng file `index.html` thì không đoán được.
 
 Trang http://127.0.0.1:8000/progress.html cho xem tiến độ tách nền (chỉ dùng được trên máy có dataset).

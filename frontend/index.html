@@ -73,7 +73,7 @@
             </svg>
           </span>
           <strong>Chưa có kết quả</strong>
-          <span>Chọn ảnh, kéo khung rồi bấm Phân loại</span>
+          <span>Chọn ảnh rồi bấm Phân loại</span>
         </div>
         <div class="live-result" aria-live="polite" hidden>
           <p class="live-message"></p>
@@ -150,6 +150,8 @@
     // Vùng người dùng chọn, tính theo tỉ lệ 0-1 của ảnh. Phần máy chủ sẽ nhận giá trị này.
     let selection = null;
     let dragStart = null;
+    // Chưa kéo gì thì coi như chọn cả ảnh, máy chủ tự thu khung vào vật
+    const wholeImage = { x: 0, y: 0, width: 1, height: 1 };
 
     const classifyButton = preview.querySelector('.classify');
     const emptyResult = document.querySelector('.empty-result');
@@ -301,7 +303,8 @@
       classifyButton.disabled = !box;
       clearResult();
       showBox(box);
-      selectHint.textContent = box ? 'Đã chọn vùng. Kéo lại nếu chưa đúng.' : 'Kéo chuột quanh món rác';
+      if (box === wholeImage) selectHint.textContent = 'Bấm Phân loại để máy tự tìm vật, hoặc kéo chuột quanh món rác';
+      else selectHint.textContent = box ? 'Đã chọn vùng. Kéo lại nếu chưa đúng.' : 'Kéo chuột quanh món rác';
     }
 
     function pointIn(event) {
@@ -327,9 +330,10 @@
     });
 
     function endDrag() {
+      if (!dragStart) return;
       dragStart = null;
-      // bấm nhầm một cái thì không tính là chọn vùng
-      if (selection && (selection.width < 0.03 || selection.height < 0.03)) showSelection(null);
+      // bấm nhầm một cái thì không tính là chọn vùng, quay về cả ảnh
+      if (!selection || selection.width < 0.03 || selection.height < 0.03) showSelection(wholeImage);
     }
 
     selectArea.addEventListener('pointerup', endDrag);
@@ -379,6 +383,7 @@
       }
       if (previewUrl !== url) return false;
       preview.hidden = false;
+      showSelection(wholeImage);
       return true;
     }
 
