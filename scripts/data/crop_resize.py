@@ -13,15 +13,34 @@ from settings import arguments, load_config
 
 
 def crop_object(image, box, size):
-    """Cắt theo khung, giữ nguyên tỉ lệ, phần thừa đệm màu đen."""
-    _, x, y, w, h = box
+    """Cắt theo khung, giữ nguyên tỉ lệ, phần thừa đệm màu đen.
+
+    Trả về (ảnh size × size, kích thước khung trước khi phóng).
+    """
+    _, x, y, w, h = box                  # nhãn ghi theo tỉ lệ 0-1, x y là TÂM khung
     width, height = image.size
+
+    # đổi ra 4 cạnh tính bằng điểm ảnh, không cho lòi ra ngoài ảnh
     left = max(0, round((x - w / 2) * width))
     top = max(0, round((y - h / 2) * height))
     right = min(width, round((x + w / 2) * width))
     bottom = min(height, round((y + h / 2) * height))
-    crop = image.crop((left, top, max(right, left + 1), max(bottom, top + 1)))
-    return ImageOps.pad(crop, (size, size), color=0), crop.size
+
+    # khung phải rộng và cao ít nhất 1 điểm ảnh
+    right = max(right, left + 1)
+    bottom = max(bottom, top + 1)
+
+    crop = image.crop((left, top, right, bottom))
+    resized = ImageOps.pad(crop, (size, size), color=0)    # phóng/thu rồi đệm đen
+    return resized, crop.size
+
+
+def write_table(target, rows):
+    """Ghi objects.csv: mỗi dòng là một vật đã cắt."""
+    with open(target / "objects.csv", "w", newline="", encoding="utf-8") as output:
+        writer = csv.DictWriter(output, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main(folders, target, config):
@@ -29,6 +48,7 @@ def main(folders, target, config):
     target.mkdir(parents=True, exist_ok=True)
     size = config["image_size"]
     rows = []
+
     for number, (path, classes) in enumerate(images):
         label = label_for(path)
         if not label.exists():
@@ -36,11 +56,14 @@ def main(folders, target, config):
         boxes, _ = read_boxes(label, classes, config)
         if not boxes:
             continue
+
         with Image.open(path) as opened:
             image = opened.convert("RGB")
+
+        # mỗi khung cắt thành một ảnh riêng
         for index, box in enumerate(boxes):
             result, (width, height) = crop_object(image, box, size)
-            name = f"{number:06d}_{path.stem}_{index}.png"  # số ở đầu để không trùng tên
+            name = f"{number:06d}_{path.stem}_{index}.png"    # số ở đầu để không trùng tên
             result.save(target / name)
             rows.append({
                 "file": name,
@@ -53,10 +76,7 @@ def main(folders, target, config):
 
     if not rows:
         sys.exit("Không có khung nào để cắt.")
-    with open(target / "objects.csv", "w", newline="", encoding="utf-8") as output:
-        writer = csv.DictWriter(output, fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows(rows)
+    write_table(target, rows)
     print(f"Đã cắt {len(rows)} ảnh, lưu ở {target}")
 
 
@@ -66,4 +86,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, help="thư mục kết quả")
     options = parser.parse_args()
     settings = load_config(options.config)
-    main(options.folders, options.out or Path(settings["output_dir"]), settings)
+
+    default_target = Path(settings["output_dir"])
+    main(options.folders, options.out or default_target, settings)

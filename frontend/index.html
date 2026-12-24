@@ -59,55 +59,70 @@
           </div>
         </div>
         <p id="upload-error" role="alert" hidden>Không mở được ảnh. Hãy chọn ảnh JPG hoặc PNG khác.</p>
+        <!-- Ảnh mẫu: https://github.com/pedropro/TACO, batch_6/000074.JPG. -->
+        <p class="sample-line">Chưa có ảnh? <button type="button" class="try-sample">Thử với ảnh mẫu (TACO)</button></p>
       </section>
 
       <section class="panel result-panel" aria-labelledby="result-title">
         <h2 id="result-title">Kết quả</h2>
+        <div class="empty-result">
+          <span class="slot-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2m8 0h2a2 2 0 0 1 2 2v2m0 8v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <strong>Chưa có kết quả</strong>
+          <span>Chọn ảnh, kéo khung rồi bấm Phân loại</span>
+        </div>
         <div class="live-result" aria-live="polite" hidden>
           <p class="live-message"></p>
-          <ul class="sample-rules">
-            <li class="live-card" hidden>
-              <div><strong></strong><span></span></div>
-              <p></p>
-            </li>
-          </ul>
-        </div>
-        <details class="sample-demo">
-          <summary>
-            <span class="sample-open">
-              <span class="slot-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M4 8V6a2 2 0 0 1 2-2h2m8 0h2a2 2 0 0 1 2 2v2m0 8v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
-                </svg>
-              </span>
-              <strong>Chưa có kết quả</strong>
-              <span class="slot-action">Xem kết quả mẫu</span>
-            </span>
-            <span class="sample-close">Ẩn kết quả mẫu</span>
-          </summary>
-          <div class="sample-result">
-            <p class="sample-note">Ví dụ minh họa, chưa phải kết quả do máy đoán</p>
-            <!-- Sample photo: https://github.com/pedropro/TACO, batch_6/000074.JPG. -->
-            <div class="sample-photo">
-              <img src="public/taco-demo.jpg" width="3264" height="2448" alt="Bìa carton bên trái và chai nhựa bên phải">
-              <div class="sample-box sample-paper class-paper" aria-hidden="true"><span>Bìa carton</span></div>
-              <div class="sample-box sample-plastic class-plastic" aria-hidden="true"><span>Nhựa</span></div>
+          <article class="result-card" hidden>
+            <div class="result-head">
+              <img class="crop-preview" alt="Vùng đã cắt, phần nền được làm mờ">
+              <div>
+                <strong class="result-name"></strong>
+                <p class="result-summary"></p>
+              </div>
             </div>
-            <ul class="sample-rules">
-              <li class="class-plastic">
-                <div><strong>Nhựa</strong><span>đúng 88%</span></div>
-                <p>Vì: <em>bề mặt nhẵn</em> <em>có vệt bóng</em> <em>dáng dài</em></p>
-              </li>
-              <li class="class-paper">
-                <div><strong>Bìa carton</strong><span>đúng 91%</span></div>
-                <p>Vì: <em>màu nâu</em> <em>ít bóng</em> <em>độ sáng vừa</em></p>
-              </li>
-            </ul>
-          </div>
-        </details>
+            <h3>Tỉ lệ điểm bầu giữa các loại</h3>
+            <p class="vote-note"></p>
+            <ul class="votes"></ul>
+            <h3>Luật giải thích</h3>
+            <ol class="reasons"></ol>
+            <details>
+              <summary>Đặc điểm đo được từ ảnh</summary>
+              <table>
+                <thead><tr><th>Đặc điểm</th><th>Số đo</th><th>Mức</th></tr></thead>
+                <tbody class="features"></tbody>
+              </table>
+            </details>
+          </article>
+        </div>
       </section>
     </div>
+
+    <section class="panel report" aria-labelledby="report-title" hidden>
+      <h2 id="report-title">Độ chính xác của bộ luật</h2>
+      <p class="report-note"></p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Tập ảnh</th><th>Số ảnh</th><th>Đoán đúng (Accuracy)</th><th>Trung bình các loại (Macro-F1)</th><th>Đoán bừa một loại</th></tr></thead>
+          <tbody class="overall"></tbody>
+        </table>
+      </div>
+      <h3>Từng loại trên tập kiểm tra</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Loại</th><th>Số ảnh</th><th>Đoán ra thì đúng (Precision)</th><th>Tìm được (Recall)</th><th>Điểm F1</th></tr></thead>
+          <tbody class="per-class"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Luật mạnh nhất của mỗi loại</summary>
+        <div class="top-rules"></div>
+      </details>
+    </section>
 
     <section class="types" aria-labelledby="types-title">
       <h2 id="types-title">6 loại rác nhận diện</h2>
@@ -137,64 +152,113 @@
     let dragStart = null;
 
     const classifyButton = preview.querySelector('.classify');
-    const sampleDemo = document.querySelector('.sample-demo');
+    const emptyResult = document.querySelector('.empty-result');
     const liveResult = document.querySelector('.live-result');
     const liveMessage = liveResult.querySelector('.live-message');
-    const liveCard = liveResult.querySelector('.live-card');
+    const resultCard = liveResult.querySelector('.result-card');
     let requestNumber = 0;
+    let testAccuracy = null; // lấy từ /api/model, để nhắc người dùng máy đúng cỡ nào
 
     const classNames = {
       plastic: ['Nhựa', 'class-plastic'], paper: ['Giấy', 'class-white'], cardboard: ['Bìa carton', 'class-paper'],
       metal: ['Kim loại', 'class-metal'], glass: ['Thủy tinh', 'class-glass'], organic: ['Hữu cơ', 'class-organic']
     };
     const featureNames = {
-      mau: 'màu', do_dam_mau: 'độ đậm màu', da_dang_mau: 'độ nhiều màu', do_sang: 'độ sáng', do_bong: 'độ bóng',
+      mau: 'màu', mau_phu: 'màu thứ hai', do_dac: 'độ đặc của hình', do_trong_suot: 'độ trong suốt', do_dam_mau: 'độ đậm màu', da_dang_mau: 'độ nhiều màu', do_sang: 'độ sáng', do_bong: 'độ bóng',
       do_san: 'độ sần', do_nhan: 'độ nhẵn', do_hat: 'độ lấm tấm', mat_do_canh: 'đường nét', dai_rong: 'độ thon dài',
       do_phu: 'phần vật trong khung', do_phuc_tap: 'độ ngoằn ngoèo của viền'
     };
     const valueNames = {
       thap: 'thấp', hoi_thap: 'hơi thấp', vua: 'vừa', hoi_cao: 'hơi cao', cao: 'cao', den: 'đen',
       trang_xam: 'trắng xám', do: 'đỏ', cam_nau: 'cam nâu', vang: 'vàng', xanh_la: 'xanh lá',
-      xanh_duong: 'xanh dương', tim_hong: 'tím hồng'
+      xanh_duong: 'xanh dương', tim_hong: 'tím hồng', khong: 'không có'
     };
+
+    const nameOf = (key) => classNames[key]?.[0] ?? key;
+    const colorOf = (key) => classNames[key]?.[1] ?? '';
+    const percent = (value) => `${(value * 100).toFixed(1).replace('.', ',')}%`;
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function tableRow(cells) {
+      const row = element('tr');
+      row.append(...cells.map((cell) => element('td', cell)));
+      return row;
+    }
+
+    // "mau=cam_nau" -> "màu: cam nâu"
+    function chips(conditions) {
+      return conditions.map((condition) => {
+        const [feature, value] = condition.split('=');
+        return element('em', `${featureNames[feature] ?? feature}: ${valueNames[value] ?? value}`);
+      });
+    }
+
+    function ruleItem(rule) {
+      const item = element('li');
+      item.append(...chips(rule.if), element('span', `độ đúng ${Math.round(rule.confidence * 100)}% trên ảnh học · đúng với ${rule.count} ảnh`));
+      return item;
+    }
 
     function clearResult() {
       requestNumber += 1; // kết quả của lần hỏi trước không còn đúng nữa
       liveResult.hidden = true;
-      sampleDemo.hidden = false;
+      emptyResult.hidden = false;
     }
 
     function showMessage(text) {
-      sampleDemo.hidden = true;
+      emptyResult.hidden = true;
       liveResult.hidden = false;
       liveMessage.textContent = text;
       liveMessage.hidden = !text;
-      liveCard.hidden = true;
+      resultCard.hidden = true;
     }
 
     function showResult(result) {
-      const [name, color] = classNames[result.class] ?? [result.class, ''];
       showMessage('');
-      liveCard.hidden = false;
-      liveCard.className = `live-card ${color}`;
-      liveCard.querySelector('strong').textContent = name;
-      liveCard.querySelector('span').textContent = result.rule ? `luật đúng ${Math.round(result.rule.confidence * 100)}% trên ảnh học` : '';
-      const reasons = liveCard.querySelector('p');
-      reasons.replaceChildren(result.rule ? 'Vì: ' : 'Không luật nào khớp, đây là đoán theo loại nhiều ảnh nhất.');
-      for (const condition of result.rule?.if ?? []) {
-        const [feature, value] = condition.split('=');
-        const chip = document.createElement('em');
-        chip.textContent = `${featureNames[feature] ?? feature}: ${valueNames[value] ?? value}`;
-        reasons.append(chip);
-      }
+      resultCard.hidden = false;
+      resultCard.className = `result-card ${colorOf(result.class)}`;
+      resultCard.querySelector('.crop-preview').src = result.crop;
+      resultCard.querySelector('.result-name').textContent = nameOf(result.class);
+      resultCard.querySelector('.result-summary').textContent = result.matched
+        ? `${result.matched} luật khớp nhất cùng bầu chọn`
+        : 'Không luật nào khớp, đây là đoán theo loại nhiều ảnh nhất.';
+
+      resultCard.querySelector('.vote-note').textContent = 'Đây không phải độ chắc chắn của kết quả.' +
+        (testAccuracy ? ` Trên ảnh chưa học, bộ luật chỉ đoán đúng khoảng ${Math.round(testAccuracy * 100)}%.` : '');
+      showBox(result.box);
+      selectHint.textContent = 'Đã tự ôm sát khung vào vật. Kéo lại nếu chưa đúng.';
+      resultCard.querySelector('.votes').replaceChildren(...result.votes.map((vote) => {
+        const item = element('li', undefined, colorOf(vote.class));
+        const bar = element('span', undefined, 'bar');
+        const fill = element('span');
+        fill.style.width = percent(vote.share).replace(',', '.');
+        bar.append(fill);
+        item.append(element('span', nameOf(vote.class)), bar, element('span', percent(vote.share)));
+        return item;
+      }));
+      resultCard.querySelector('.reasons').replaceChildren(...result.rules.map(ruleItem));
+      resultCard.querySelector('.features').replaceChildren(...result.features.map((feature) => {
+        const isText = typeof feature.value === 'string';
+        return tableRow([
+          featureNames[feature.name] ?? feature.name,
+          isText ? '—' : String(feature.value).replace('.', ','),
+          valueNames[feature.level] ?? feature.level
+        ]);
+      }));
     }
 
-    classifyButton.addEventListener('click', async () => {
+    async function classify() {
       const file = imageInput.files[0];
       if (!file || !selection) return;
       const number = ++requestNumber;
       classifyButton.disabled = true;
-      showMessage('Đang phân loại...');
+      showMessage('Đang phân loại... (lần đầu có thể mất vài chục giây)');
       try {
         const image = await new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -209,19 +273,20 @@
         });
         const result = await response.json();
         if (number !== requestNumber) return;
-        if (response.ok) showResult(result);
-        else showMessage(result.error);
+        if (!response.ok) showMessage(result.error);
+        else if (!result.votes) showMessage('Máy chủ đang chạy bản cũ. Hãy tắt nó rồi chạy lại backend/app/server.py.');
+        else showResult(result);
       } catch {
         if (number === requestNumber) showMessage('Không gọi được máy chủ. Hãy chạy backend/app/server.py rồi mở http://127.0.0.1:8000.');
       } finally {
         classifyButton.disabled = !selection;
       }
-    });
+    }
 
-    function showSelection(box) {
-      selection = box;
-      classifyButton.disabled = !box;
-      clearResult();
+    classifyButton.addEventListener('click', classify);
+
+    // chỉ vẽ khung, không đổi vùng người dùng đã chọn
+    function showBox(box) {
       selectionBox.hidden = !box;
       if (box) {
         Object.assign(selectionBox.style, {
@@ -229,6 +294,13 @@
           width: `${box.width * 100}%`, height: `${box.height * 100}%`
         });
       }
+    }
+
+    function showSelection(box) {
+      selection = box;
+      classifyButton.disabled = !box;
+      clearResult();
+      showBox(box);
       selectHint.textContent = box ? 'Đã chọn vùng. Kéo lại nếu chưa đúng.' : 'Kéo chuột quanh món rác';
     }
 
@@ -272,7 +344,8 @@
       imageInput.dispatchEvent(new Event('change', { bubbles: true }));
     });
 
-    imageInput.addEventListener('change', async () => {
+    // Trả về true khi ảnh đang chọn đã hiện lên
+    async function showImage() {
       showSelection(null);
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       previewUrl = null;
@@ -281,12 +354,12 @@
       uploadError.hidden = true;
 
       const image = imageInput.files[0];
-      if (!image) return;
+      if (!image) return false;
 
       if (!acceptedImageTypes.includes(image.type)) {
         imageInput.value = '';
         uploadError.hidden = false;
-        return;
+        return false;
       }
 
       const url = URL.createObjectURL(image);
@@ -295,16 +368,27 @@
 
       try {
         await previewImage.decode();
-        if (previewUrl === url) preview.hidden = false;
       } catch {
-        if (previewUrl !== url) return;
+        if (previewUrl !== url) return false;
         URL.revokeObjectURL(url);
         previewUrl = null;
         previewImage.removeAttribute('src');
         imageInput.value = '';
         uploadError.hidden = false;
+        return false;
       }
-    });
+      if (previewUrl !== url) return false;
+      preview.hidden = false;
+      return true;
+    }
+
+    imageInput.addEventListener('change', showImage);
+
+    function useFile(file) {
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      imageInput.files = transfer.files;
+    }
 
     document.addEventListener('paste', (event) => {
       const clipboardFiles = Array.from(event.clipboardData?.files ?? []);
@@ -312,11 +396,50 @@
       if (!image) return;
 
       event.preventDefault();
-      const transfer = new DataTransfer();
-      transfer.items.add(image);
-      imageInput.files = transfer.files;
-      imageInput.dispatchEvent(new Event('change', { bubbles: true }));
+      useFile(image);
+      showImage();
     });
+
+    // Ảnh mẫu đi qua đúng đường của ảnh người dùng: máy đoán thật, không viết sẵn kết quả
+    document.querySelector('.try-sample').addEventListener('click', async () => {
+      try {
+        const response = await fetch('public/taco-demo.jpg');
+        if (!response.ok) throw new Error();
+        useFile(new File([await response.blob()], 'anh-mau.jpg', { type: 'image/jpeg' }));
+      } catch {
+        showMessage('Không tải được ảnh mẫu.');
+        return;
+      }
+      if (!await showImage()) return;
+      showSelection({ x: 0.1397, y: 0.277, width: 0.2773, height: 0.2202 }); // khung quanh hộp carton
+      classify();
+    });
+
+    function showReport(report) {
+      testAccuracy = report.scores.test.accuracy;
+      const section = document.querySelector('.report');
+      section.querySelector('.report-note').textContent =
+        `${report.rules.toLocaleString('vi-VN')} luật học từ ${report.split.train.toLocaleString('vi-VN')} ảnh. ` +
+        `Ngưỡng được chọn trên tập chỉnh, tập kiểm tra chỉ dùng để chấm.`;
+      const splits = [['Chỉnh (Validation)', report.scores.val], ['Kiểm tra (Test)', report.scores.test]];
+      section.querySelector('.overall').replaceChildren(...splits.map(([label, score]) =>
+        tableRow([label, score.count, percent(score.accuracy), percent(score.macro_f1), percent(score.baseline)])));
+      section.querySelector('.per-class').replaceChildren(...Object.entries(report.scores.test.classes).map(([key, score]) =>
+        tableRow([nameOf(key), score.count, percent(score.precision), percent(score.recall), percent(score.f1)])));
+      section.querySelector('.top-rules').replaceChildren(...Object.entries(report.top_rules).map(([key, rules]) => {
+        const block = element('div', undefined, colorOf(key));
+        const list = element('ol', undefined, 'reasons');
+        list.append(...rules.map(ruleItem));
+        block.append(element('h3', nameOf(key)), list);
+        return block;
+      }));
+      section.hidden = false;
+    }
+
+    fetch('/api/model')
+      .then((response) => response.ok ? response.json() : null)
+      .then((report) => report && showReport(report))
+      .catch(() => {}); // mở thẳng file html thì không có điểm số
   </script>
 </body>
 </html>

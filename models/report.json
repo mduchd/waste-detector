@@ -1,0 +1,346 @@
+{
+  "objects": 3527,
+  "split": {
+    "val": 530,
+    "train": 2468,
+    "test": 529
+  },
+  "rules": 9927,
+  "vote_rules": 20,
+  "scores": {
+    "val": {
+      "count": 530,
+      "accuracy": 0.5584905660377358,
+      "macro_f1": 0.5340672624098348,
+      "baseline": 0.26037735849056604,
+      "classes": {
+        "cardboard": {
+          "precision": 0.6,
+          "recall": 0.3,
+          "f1": 0.4,
+          "count": 70
+        },
+        "glass": {
+          "precision": 0.5079365079365079,
+          "recall": 0.5,
+          "f1": 0.5039370078740157,
+          "count": 64
+        },
+        "metal": {
+          "precision": 0.5567567567567567,
+          "recall": 0.865546218487395,
+          "f1": 0.6776315789473684,
+          "count": 119
+        },
+        "organic": {
+          "precision": 0.51,
+          "recall": 0.796875,
+          "f1": 0.6219512195121951,
+          "count": 64
+        },
+        "paper": {
+          "precision": 0.5806451612903226,
+          "recall": 0.48,
+          "f1": 0.5255474452554746,
+          "count": 75
+        },
+        "plastic": {
+          "precision": 0.6235294117647059,
+          "recall": 0.38405797101449274,
+          "f1": 0.4753363228699552,
+          "count": 138
+        }
+      }
+    },
+    "test": {
+      "count": 529,
+      "accuracy": 0.553875236294896,
+      "macro_f1": 0.529567147755026,
+      "baseline": 0.2589792060491493,
+      "classes": {
+        "cardboard": {
+          "precision": 0.5,
+          "recall": 0.2571428571428571,
+          "f1": 0.33962264150943394,
+          "count": 70
+        },
+        "glass": {
+          "precision": 0.6,
+          "recall": 0.46875,
+          "f1": 0.5263157894736842,
+          "count": 64
+        },
+        "metal": {
+          "precision": 0.5243243243243243,
+          "recall": 0.8151260504201681,
+          "f1": 0.6381578947368421,
+          "count": 119
+        },
+        "organic": {
+          "precision": 0.46153846153846156,
+          "recall": 0.84375,
+          "f1": 0.5966850828729281,
+          "count": 64
+        },
+        "paper": {
+          "precision": 0.5942028985507246,
+          "recall": 0.5466666666666666,
+          "f1": 0.5694444444444444,
+          "count": 75
+        },
+        "plastic": {
+          "precision": 0.7361111111111112,
+          "recall": 0.38686131386861317,
+          "f1": 0.507177033492823,
+          "count": 137
+        }
+      }
+    }
+  },
+  "top_rules": {
+    "cardboard": [
+      {
+        "if": [
+          "do_bong=thap",
+          "do_nhan=cao",
+          "do_phu=thap",
+          "do_sang=hoi_thap"
+        ],
+        "then": "cardboard",
+        "count": 15,
+        "support": 0.006077795786061589,
+        "confidence": 1.0,
+        "lift": 7.640866873065015
+      },
+      {
+        "if": [
+          "do_nhan=cao",
+          "do_phu=thap",
+          "do_sang=hoi_thap",
+          "mau=cam_nau"
+        ],
+        "then": "cardboard",
+        "count": 14,
+        "support": 0.005672609400324149,
+        "confidence": 1.0,
+        "lift": 7.640866873065015
+      },
+      {
+        "if": [
+          "do_nhan=cao",
+          "do_sang=hoi_thap",
+          "do_trong_suot=thap",
+          "mau=cam_nau"
+        ],
+        "then": "cardboard",
+        "count": 14,
+        "support": 0.005672609400324149,
+        "confidence": 1.0,
+        "lift": 7.640866873065015
+      }
+    ],
+    "glass": [
+      {
+        "if": [
+          "da_dang_mau=thap",
+          "do_dam_mau=hoi_thap",
+          "do_hat=hoi_thap",
+          "mau_phu=xanh_duong"
+        ],
+        "then": "glass",
+        "count": 14,
+        "support": 0.005672609400324149,
+        "confidence": 1.0,
+        "lift": 8.281879194630873
+      },
+      {
+        "if": [
+          "do_san=thap",
+          "do_trong_suot=cao",
+          "mau=trang_xam",
+          "mau_phu=xanh_duong"
+        ],
+        "then": "glass",
+        "count": 13,
+        "support": 0.00526742301458671,
+        "confidence": 1.0,
+        "lift": 8.281879194630873
+      },
+      {
+        "if": [
+          "da_dang_mau=thap",
+          "do_san=thap",
+          "do_trong_suot=cao",
+          "mau_phu=xanh_duong"
+        ],
+        "then": "glass",
+        "count": 12,
+        "support": 0.004862236628849271,
+        "confidence": 1.0,
+        "lift": 8.281879194630873
+      }
+    ],
+    "metal": [
+      {
+        "if": [
+          "do_bong=cao",
+          "do_dac=cao",
+          "do_sang=thap",
+          "mau=trang_xam"
+        ],
+        "then": "metal",
+        "count": 29,
+        "support": 0.011750405186385737,
+        "confidence": 1.0,
+        "lift": 4.471014492753623
+      },
+      {
+        "if": [
+          "do_dam_mau=thap",
+          "do_phuc_tap=hoi_cao",
+          "do_sang=hoi_thap",
+          "mat_do_canh=cao"
+        ],
+        "then": "metal",
+        "count": 28,
+        "support": 0.011345218800648298,
+        "confidence": 1.0,
+        "lift": 4.471014492753623
+      },
+      {
+        "if": [
+          "do_dac=thap",
+          "do_dam_mau=thap",
+          "do_san=cao",
+          "do_trong_suot=hoi_cao"
+        ],
+        "then": "metal",
+        "count": 27,
+        "support": 0.01094003241491086,
+        "confidence": 1.0,
+        "lift": 4.471014492753623
+      }
+    ],
+    "organic": [
+      {
+        "if": [
+          "do_nhan=thap",
+          "do_san=hoi_cao",
+          "mau=cam_nau"
+        ],
+        "then": "organic",
+        "count": 28,
+        "support": 0.011345218800648298,
+        "confidence": 1.0,
+        "lift": 8.25418060200669
+      },
+      {
+        "if": [
+          "do_hat=cao",
+          "do_san=hoi_cao",
+          "mau=cam_nau"
+        ],
+        "then": "organic",
+        "count": 25,
+        "support": 0.01012965964343598,
+        "confidence": 1.0,
+        "lift": 8.25418060200669
+      },
+      {
+        "if": [
+          "do_bong=thap",
+          "do_hat=cao",
+          "do_san=hoi_cao",
+          "mau=xanh_la"
+        ],
+        "then": "organic",
+        "count": 21,
+        "support": 0.008508914100486223,
+        "confidence": 1.0,
+        "lift": 8.25418060200669
+      }
+    ],
+    "paper": [
+      {
+        "if": [
+          "do_bong=cao",
+          "do_phuc_tap=hoi_cao",
+          "do_sang=cao",
+          "do_trong_suot=thap"
+        ],
+        "then": "paper",
+        "count": 25,
+        "support": 0.01012965964343598,
+        "confidence": 1.0,
+        "lift": 7.051428571428572
+      },
+      {
+        "if": [
+          "do_bong=cao",
+          "do_hat=thap",
+          "do_phuc_tap=hoi_cao",
+          "do_trong_suot=thap"
+        ],
+        "then": "paper",
+        "count": 20,
+        "support": 0.008103727714748784,
+        "confidence": 1.0,
+        "lift": 7.051428571428572
+      },
+      {
+        "if": [
+          "do_bong=cao",
+          "do_nhan=cao",
+          "do_phuc_tap=hoi_cao",
+          "do_trong_suot=thap"
+        ],
+        "then": "paper",
+        "count": 19,
+        "support": 0.007698541329011345,
+        "confidence": 1.0,
+        "lift": 7.051428571428572
+      }
+    ],
+    "plastic": [
+      {
+        "if": [
+          "do_bong=thap",
+          "do_dam_mau=hoi_cao",
+          "do_sang=cao",
+          "do_trong_suot=cao"
+        ],
+        "then": "plastic",
+        "count": 20,
+        "support": 0.008103727714748784,
+        "confidence": 1.0,
+        "lift": 3.8204334365325074
+      },
+      {
+        "if": [
+          "da_dang_mau=thap",
+          "do_bong=thap",
+          "do_nhan=hoi_cao",
+          "do_trong_suot=cao"
+        ],
+        "then": "plastic",
+        "count": 14,
+        "support": 0.005672609400324149,
+        "confidence": 1.0,
+        "lift": 3.8204334365325074
+      },
+      {
+        "if": [
+          "do_bong=thap",
+          "do_dam_mau=hoi_thap",
+          "do_nhan=hoi_cao",
+          "mau=xanh_duong"
+        ],
+        "then": "plastic",
+        "count": 13,
+        "support": 0.00526742301458671,
+        "confidence": 1.0,
+        "lift": 3.8204334365325074
+      }
+    ]
+  }
+}

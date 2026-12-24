@@ -41,25 +41,40 @@ Chạy lần lượt từ thư mục gốc của dự án. Thay `<dataset>` bằ
 | 6 | `python scripts/data/extract_features.py` | đo màu sắc, bề mặt, hình dạng |
 | 7 | `python training/discretize.py` | đổi số đo thành mức, mốc học từ train |
 | 8 | `python training/tune.py` | tìm luật trên train, chọn ngưỡng trên val |
-| 9 | `python training/evaluate.py --split test` | chấm điểm lần cuối |
+| 9 | `python training/publish.py` | chấm điểm, đưa bộ luật sang `models/` cho web |
 
 - Bước 5 bỏ qua được, khi đó đặc điểm được đo trên cả khung.
 - `clean.py` không ghi đè: muốn chạy lại thì xóa `data/cleaned` trước.
 - `python training/mine_rules.py` tìm luật với một bộ ngưỡng cố định, không cần khi đã chạy `tune.py`.
 - Mọi thông số nằm trong [training/configs/data.json](training/configs/data.json).
 
-Kết quả nằm trong `data/cropped`: `features.csv`, `transactions.csv`, `thresholds.json`, `rules.json`.
+Kết quả trung gian nằm trong `data/cropped`: `features.csv`, `transactions.csv`, `thresholds.json`, `rules.json`.
+Web chỉ đọc `models/`, nên học lại xong phải chạy bước 9 thì web mới đổi.
+Muốn xem chi tiết các ảnh đoán nhầm: `python training/evaluate.py --split test`.
 
 ## Web
 
+Không cần dataset: bộ luật đã có sẵn trong `models/`.
+
 ```
+pip install -r requirements.txt
 python backend/app/server.py
 ```
 
-Mở http://127.0.0.1:8000, chọn ảnh, kéo khung quanh món rác rồi bấm **Phân loại**.
-Mở thẳng file `index.html` thì không đoán được. Cần chạy xong bước 8 trước.
+Mở http://127.0.0.1:8000. Chọn ảnh rồi kéo khung quanh món rác, hoặc bấm **Thử với ảnh mẫu**.
+Web hiện:
 
-Trang http://127.0.0.1:8000/progress.html cho xem tiến độ tách nền.
+- ảnh đã cắt và làm mờ nền,
+- loại rác đoán được, điểm bầu của từng loại và ba luật giải thích,
+- 15 đặc điểm đo được cùng mức của chúng,
+- điểm số và các luật mạnh nhất của bộ luật.
+
+Người dùng phải tự chọn vùng, web không tự tìm vật. Kéo khung rộng cũng được: web tự thu khung cho ôm sát vật. Lần đầu phân loại, thư viện tách nền tải mô hình
+nên cần mạng và hơi lâu. Mở thẳng file `index.html` thì không đoán được.
+
+Trang http://127.0.0.1:8000/progress.html cho xem tiến độ tách nền (chỉ dùng được trên máy có dataset).
+
+Thử máy chủ: `python -m unittest discover tests/api`
 
 ## Kết quả hiện có
 
@@ -67,8 +82,8 @@ Trang http://127.0.0.1:8000/progress.html cho xem tiến độ tách nền.
 
 | Tập | Accuracy | Macro-F1 |
 |---|---|---|
-| Validation | 55,1% | 52,5% |
-| Test | 55,4% | 53,1% |
+| Validation | 55,8% | 53,4% |
+| Test | 55,4% | 53,0% |
 
 Đoán mọi ảnh là nhựa (loại nhiều nhất) được khoảng 26% trên tập test.
 
@@ -79,4 +94,6 @@ scripts/data/    chuẩn bị dữ liệu và đo đặc điểm
 training/        đổi mức, tìm luật, chọn ngưỡng, chấm điểm
 backend/app/     máy chủ web
 frontend/        giao diện
+models/          bộ luật và điểm số mà web dùng
+tests/api/       thử máy chủ web
 ```

@@ -37,6 +37,7 @@
   "features": {
     "dark_value": 0.2,
     "gray_saturation": 0.2,
+    "second_color_share": 0.15,
     "hue_ranges": {
       "do": [330, 15],
       "cam_nau": [15, 45],
