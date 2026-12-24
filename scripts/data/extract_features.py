@@ -198,7 +198,8 @@ def read_mask(mask_image, width, height, size, background, shape):
         see_through = np.mean(strength[present] < 225)
 
     found = strength >= background["threshold"]
-    if found.mean() >= background["min_fraction"]:
+    # mặt nạ giữ quá ít thường là cắt hỏng (hay gặp ở nhựa trong, thùng to kín khung)
+    if found.mean() >= background["min_mask_fraction"]:
         return found, see_through
     return np.ones(shape, bool), see_through      # tách hỏng thì dùng cả khung
 

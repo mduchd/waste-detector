@@ -46,6 +46,7 @@ Chạy lần lượt từ thư mục gốc của dự án. Thay `<dataset>` bằ
 - Bước 5 bỏ qua được, khi đó đặc điểm được đo trên cả khung.
 - `clean.py` không ghi đè: muốn chạy lại thì xóa `data/cleaned` trước.
 - `python training/mine_rules.py` tìm luật với một bộ ngưỡng cố định, không cần khi đã chạy `tune.py`.
+- Mặt nạ giữ dưới 25% khung bị coi là tách hỏng, ảnh đó được đo trên cả khung (`min_mask_fraction`).
 - Mọi thông số nằm trong [training/configs/data.json](training/configs/data.json).
 
 Kết quả trung gian nằm trong `data/cropped`: `features.csv`, `transactions.csv`, `thresholds.json`, `rules.json`.
@@ -82,8 +83,8 @@ Thử máy chủ: `python -m unittest discover tests/api`
 
 | Tập | Accuracy | Macro-F1 |
 |---|---|---|
-| Validation | 55,8% | 53,4% |
-| Test | 55,4% | 53,0% |
+| Validation | 58,7% | 56,2% |
+| Test | 57,3% | 54,3% |
 
 Đoán mọi ảnh là nhựa (loại nhiều nhất) được khoảng 26% trên tập test.
 
