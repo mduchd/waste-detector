@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from check_dataset import find_images, label_for, read_boxes
+from clean import find_images, label_for, read_boxes
 from settings import arguments, load_config
 
 

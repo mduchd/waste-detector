@@ -33,7 +33,7 @@ Chạy lần lượt từ thư mục gốc của dự án. Thay `<dataset>` bằ
 
 | Thứ tự | Lệnh | Việc làm |
 |---|---|---|
-| 1 | `python scripts/data/check_dataset.py <dataset>` | báo lỗi trong dataset, không sửa gì |
+| 1 | `python scripts/data/clean.py <dataset> --check` | báo lỗi trong dataset, không sửa gì |
 | 2 | `python scripts/data/clean.py <dataset>` | bỏ dữ liệu lỗi, gộp thành `data/cleaned` |
 | 3 | `python scripts/data/crop_resize.py data/cleaned` | cắt từng vật, đưa về 256×256 |
 | 4 | `python scripts/data/split.py` | chia train/val/test 70/15/15 |
@@ -47,6 +47,7 @@ Chạy lần lượt từ thư mục gốc của dự án. Thay `<dataset>` bằ
 - `clean.py` không ghi đè: muốn chạy lại thì xóa `data/cleaned` trước.
 - `python training/mine_rules.py` tìm luật với một bộ ngưỡng cố định, không cần khi đã chạy `tune.py`.
 - Mặt nạ giữ dưới 25% khung bị coi là tách hỏng, ảnh đó được đo trên cả khung (`min_mask_fraction`).
+- `python scripts/data/chuan_hoa.py` chạy gộp bước 3 đến 7.
 - Mọi thông số nằm trong [training/configs/data.json](training/configs/data.json).
 
 Kết quả trung gian nằm trong `data/cropped`: `features.csv`, `transactions.csv`, `thresholds.json`, `rules.json`.
