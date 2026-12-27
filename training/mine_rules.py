@@ -4,8 +4,8 @@ Cách chạy:  python training/mine_rules.py [đường dẫn transactions.csv]
 Kết quả: rules.json nằm cạnh transactions.csv.
 
 Vài từ dùng trong file này:
-  món (item)        một đặc điểm kèm mức, ví dụ "do_san=cao"
-  tập món (itemset) vài món đi cùng nhau
+  mục (item)        một đặc điểm kèm mức, ví dụ "do_san=cao"
+  tập mục (itemset) vài mục đi cùng nhau
   support           luật đúng trên bao nhiêu phần của toàn bộ ảnh
   confidence        trong các ảnh có tập món đó, bao nhiêu phần đúng loại
   lift              đúng hơn đoán bừa bao nhiêu lần
@@ -23,7 +23,7 @@ KEEP = ["file", "class", "split"]
 
 
 def items_of(row):
-    """Một ảnh thành tập các món, ví dụ {"mau=cam_nau", "do_san=cao"}."""
+    """Một ảnh thành tập các mục, ví dụ {"mau=cam_nau", "do_san=cao"}."""
     items = set()
     for name, value in row.items():
         if name not in KEEP:
@@ -32,47 +32,49 @@ def items_of(row):
 
 
 # ---------------------------------------------------------------------------
-# Phần 1: đếm nhanh bằng số nhị phân
+# Phần 1: chuẩn bị
 # ---------------------------------------------------------------------------
-# Mỗi món (và mỗi loại) được ghi thành một số nhị phân: chữ số thứ i là 1 nếu
-# ảnh thứ i có món đó. Muốn biết ảnh nào có cả hai món thì dùng phép &.
+# Ảnh được đánh số 0, 1, 2... Với mỗi mục (và mỗi loại rác) ta ghi lại tập số
+# của các ảnh có nó. Muốn biết ảnh nào có cả hai thì lấy phần chung bằng phép &.
 
-def count_ones(mask):
-    """Số ảnh trong mask = số chữ số 1."""
-    return bin(mask).count("1")
-
-
-def build_masks(rows):
-    """Trả về (mask của từng món, mask của từng loại)."""
-    item_mask = {}
-    class_mask = {}
-    for i, row in enumerate(rows):
-        this_image = 1 << i                 # số chỉ có chữ số thứ i là 1
+def find_images_of(rows):
+    """Trả về (ảnh chứa từng mục, ảnh thuộc từng loại)."""
+    images_of_item = {}
+    images_of_class = {}
+    for number, row in enumerate(rows):
         for item in items_of(row):
-            item_mask[item] = item_mask.get(item, 0) | this_image
+            if item not in images_of_item:
+                images_of_item[item] = set()
+            images_of_item[item].add(number)
+
         name = row["class"]
-        class_mask[name] = class_mask.get(name, 0) | this_image
-    return item_mask, class_mask
+        if name not in images_of_class:
+            images_of_class[name] = set()
+        images_of_class[name].add(number)
+    return images_of_item, images_of_class
 
 
-def minimum_counts(class_mask, options):
-    """Số ảnh tối thiểu tính riêng cho từng loại, để loại ít ảnh không bị mất luật."""
-    needed = {}
-    for name, mask in class_mask.items():
-        by_share = options["min_class_support"] * count_ones(mask)
-        needed[name] = max(options["min_count"], by_share)
-    return needed
+def minimum_supports(images_of_class, options):
+    """minsupp (số ảnh) tính riêng cho từng loại, để loại ít ảnh không bị mất luật."""
+    minsupp = {}
+    for name, images in images_of_class.items():
+        by_share = options["min_class_support"] * len(images)
+        minsupp[name] = max(options["min_count"], by_share)
+    return minsupp
 
 
 # ---------------------------------------------------------------------------
-# Phần 2: thuật toán Apriori
+# Phần 2: thuật toán Apriori, đặt tên giống slide
 # ---------------------------------------------------------------------------
+# C (C_k trên slide): các tập mục ứng viên cỡ k
+# L (L_k trên slide): các tập mục phổ biến cỡ k
+# Cả hai có dạng {tập mục: tập số ảnh chứa nó}.
 
-def join_itemsets(frequent, size):
-    """Ghép các tập phổ biến cỡ `size` thành tập cỡ `size + 1`."""
-    bigger = {}
-    for first, second in combinations(sorted(frequent), 2):
-        # chỉ ghép hai tập khác nhau đúng món cuối
+def apriori_gen(L, k):
+    """Ghép các tập phổ biến cỡ k thành các ứng viên cỡ k + 1."""
+    C = {}
+    for first, second in combinations(sorted(L), 2):
+        # chỉ ghép hai tập khác nhau đúng mục cuối
         if first[:-1] != second[:-1]:
             continue
         first_feature = first[-1].split("=")[0]
@@ -84,53 +86,53 @@ def join_itemsets(frequent, size):
 
         # tính chất Apriori: mọi tập con của tập mới đều phải phổ biến
         all_parts_frequent = True
-        for part in combinations(candidate, size):
-            if part not in frequent:
+        for part in combinations(candidate, k):
+            if part not in L:
                 all_parts_frequent = False
                 break
 
         if all_parts_frequent:
-            bigger[candidate] = frequent[first] & frequent[second]
-    return bigger
+            C[candidate] = L[first] & L[second]     # ảnh chứa cả hai tập
+    return C
 
 
 def mine(rows, options):
-    """Tìm mọi luật đạt ngưỡng. Trả về danh sách luật."""
+    """Tìm mọi luật X -> loại rác đạt ngưỡng. Trả về danh sách luật."""
     total = len(rows)
-    item_mask, class_mask = build_masks(rows)
-    needed = minimum_counts(class_mask, options)
+    images_of_item, images_of_class = find_images_of(rows)
+    minsupp = minimum_supports(images_of_class, options)
 
-    # bắt đầu với các tập chỉ có 1 món
-    level = {}
-    for item, mask in sorted(item_mask.items()):
-        level[(item,)] = mask
+    # C_1: các ứng viên chỉ có 1 mục
+    C = {}
+    for item, images in sorted(images_of_item.items()):
+        C[(item,)] = images
 
     rules = []
-    for size in range(1, options["max_items"] + 1):
-        frequent = {}
-        for itemset, mask in level.items():
-            for name, members in class_mask.items():
-                both = count_ones(mask & members)      # ảnh vừa có tập món vừa đúng loại
-                if both < needed[name]:
+    for k in range(1, options["max_items"] + 1):
+        L = {}
+        for X, images_with_X in C.items():
+            for name, images_of_Y in images_of_class.items():
+                count = len(images_with_X & images_of_Y)      # supp(X và loại)
+                if count < minsupp[name]:
                     continue
-                frequent[itemset] = mask
+                L[X] = images_with_X                          # X là tập phổ biến
 
-                confidence = both / count_ones(mask)
-                class_share = count_ones(members) / total
+                confidence = count / len(images_with_X)       # conf(X -> loại)
+                class_share = len(images_of_Y) / total
                 lift = confidence / class_share
                 if confidence >= options["min_confidence"] and lift >= options["min_lift"]:
                     rules.append({
-                        "if": list(itemset),
+                        "if": list(X),
                         "then": name,
-                        "count": both,
-                        "support": both / total,
+                        "count": count,
+                        "support": count / total,
                         "confidence": confidence,
                         "lift": lift,
                     })
 
-        if size == options["max_items"]:
+        if k == options["max_items"]:
             break
-        level = join_itemsets(frequent, size)
+        C = apriori_gen(L, k)
     return rules
 
 
