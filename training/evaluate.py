@@ -35,6 +35,15 @@ def tally(matched, model):
     """Tổng điểm mỗi loại được các luật bầu.
 
     Mỗi phiếu nặng bằng độ đúng của luật. balance > 0 thì loại ít ảnh được cộng nặng hơn.
+
+        S(c) = tổng của  conf(r) / p(c)^β     (r thuộc M(x) và r đoán loại c)
+
+        M(x)    = matched      (tối đa K luật tốt nhất khớp với ảnh, K = vote_rules)
+        conf(r) = rule["confidence"]
+        p(c)    = class_share  (tỉ lệ ảnh của loại c trong tập huấn luyện)
+        β       = balance
+
+    Bước chọn loại có S(c) lớn nhất (arg max) nằm ở hàm vote() bên dưới.
     """
     class_share = model.get("class_share", {})
     balance = model.get("balance", 0)
