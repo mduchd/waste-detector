@@ -15,7 +15,9 @@ pip install -r requirements.txt
 
 ## Dữ liệu
 
-Dataset không nằm trong repo. Mỗi ảnh cần một file nhãn `.txt` cùng tên, mỗi dòng là một khung:
+Repo có sẵn bộ đã làm sạch và gộp ở `data/cleaned` (nguồn và giấy phép xem
+[data/cleaned/README.md](data/cleaned/README.md)), nên có thể chạy từ bước 3.
+Ba bộ gốc tải từ Roboflow không nằm trong repo. Mỗi ảnh cần một file nhãn `.txt` cùng tên, mỗi dòng là một khung:
 
 ```
 số_loại tâm_x tâm_y rộng cao      (tính theo tỉ lệ 0-1)
