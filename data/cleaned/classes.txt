@@ -1,0 +1,6 @@
+cardboard
+organic
+glass
+metal
+paper
+plastic
